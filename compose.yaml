@@ -4,3 +4,8 @@ services:
     ports:
       - "8080:8080"
     image: back_btg:0
+
+  front_beeteagether:
+    ports:
+      - "4200:4200"
+    image: front_btg:0
