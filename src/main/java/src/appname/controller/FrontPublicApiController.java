@@ -10,12 +10,18 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 @RestController
-@RequestMapping(value = "/public")
+@RequestMapping(value = "/public/healthcheck")
 public class FrontPublicApiController {
 
-    @GetMapping(value = "/healthcheck")
-    public ResponseEntity<String> healthCheck() {
-        String returnedValue = "test healthChecked " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+    @GetMapping(value = "local")
+    public ResponseEntity<String> healthCheckLocal() {
+        String returnedValue = "test healthChecked local " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+        return ResponseEntity.ok().body(returnedValue);
+    }
+
+    @GetMapping(value = "vps")
+    public ResponseEntity<String> healthCheckVps() {
+        String returnedValue = "test healthChecked vps " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
         return ResponseEntity.ok().body(returnedValue);
     }
 }

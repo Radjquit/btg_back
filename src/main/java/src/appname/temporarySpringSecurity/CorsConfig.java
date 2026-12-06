@@ -1,5 +1,6 @@
 package src.appname.temporarySpringSecurity;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
@@ -11,10 +12,17 @@ import java.util.List;
 @Configuration
 public class CorsConfig {
 
+    @Value("${vps.ip-address}")
+    private String vpsIpAddress;
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:4200",
+                "http://" + vpsIpAddress + ":4200"
+                ));
+
         configuration.setAllowedMethods(List.of("GET"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
 

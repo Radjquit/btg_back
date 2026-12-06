@@ -3,9 +3,9 @@ services:
   back_beeteagether:
     ports:
       - "8080:8080"
-    image: back_btg:0
+    image: registry.gitlab.com/radjquit/beateagether/beeteagether_back/btg_back:1
 
   front_beeteagether:
     ports:
       - "4200:4200"
-    image: front_btg:0
+    image: registry.gitlab.com/radjquit/beateagether/beeteagether_front/btg_front:1
