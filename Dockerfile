@@ -1,4 +1,4 @@
-FROM maven:3.9.16-eclipse-temurin-25-alpine AS build
+FROM maven:3.10.0-eclipse-temurin-25-alpine AS build
 
 WORKDIR /project
 
@@ -8,7 +8,7 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B dependency:go-offline
 COPY . .
 RUN --mount=type=cache,target=/root/.m2 mvn -B clean package -DskipTests
 
-FROM eclipse-temurin:25.0.3_9-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 RUN apk add --no-cache dumb-init \
     && addgroup --system javauser \

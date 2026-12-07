@@ -19,8 +19,8 @@ public class CorsConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of(
-                "http://localhost:4200",
-                "http://" + vpsIpAddress + ":4200"
+                "http://localhost:4000",
+                "http://" + vpsIpAddress + ":4000"
                 ));
 
         configuration.setAllowedMethods(List.of("GET"));
