@@ -11,6 +11,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http){
+        http.authorizeHttpRequests((requests) ->
+                requests.anyRequest().authenticated()
+        );
         http.httpBasic(Customizer.withDefaults());
         return http.build();
     }
