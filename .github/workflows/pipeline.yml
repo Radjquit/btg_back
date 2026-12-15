@@ -25,4 +25,4 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ghcr.io/radjquit/btg/btg_back:latest,ghcr.io/radjquit/btg/btg_back:latest
+          tags: ghcr.io/radjquit/btg/btg_back:latest,ghcr.io/radjquit/btg/btg_back:1,ghcr.io/radjquit/btg_back:1,ghcr.io/radjquit/test:1
