@@ -12,6 +12,9 @@ jobs:
   build-image:
     name: Build Image
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
 
       - name: Login to Docker Hub
