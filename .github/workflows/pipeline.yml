@@ -53,31 +53,31 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           load: true # Export to Docker Engine rather than pushing to a registry
-          tags: scan:amd64:${{ github.run_id }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: scan-amd64:${{ github.run_id }}
+          cache-from: type=gha,scope=amd64
+          cache-to: type=gha,mode=max,scope=amd64
           platforms: linux/amd64
 
       - name: Docker Build arm64 for scanning
         uses: docker/build-push-action@v7
         with:
           load: true # Export to Docker Engine rather than pushing to a registry
-          tags: scan:arm64:${{ github.run_id }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: scan-arm64:${{ github.run_id }}
+          cache-from: type=gha,scope=arm64
+          cache-to: type=gha,mode=max,scope=arm64
           platforms: linux/arm64
 
       - name: Run Trivy for all CVEs amd64 (non-blocking)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: scan:amd64:${{ github.run_id }}
+          image-ref: scan-amd64:${{ github.run_id }}
           exit-code: 0
           format: table
 
       - name: Run Trivy for all CVEs arm64 (non-blocking)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: scan:arm64:${{ github.run_id }}
+          image-ref: scan-arm64:${{ github.run_id }}
           exit-code: 0
           format: table
 
@@ -87,7 +87,9 @@ jobs:
           push: true
           tags: ${{ steps.docker_meta.outputs.tags }}
           labels: ${{ steps.docker_meta.outputs.labels }}
-          cache-from: type=gha
+          cache-from: |
+            type=gha,scope=amd64
+            type=gha,scope=arm64
           cache-to: type=gha,mode=max
           platforms: linux/amd64,linux/arm64
 
