@@ -53,6 +53,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           push: true
+          load: true # Export to Docker Engine rather than pushing to a registry
           tags: ${{ steps.docker_meta.outputs.tags }}
           labels: ${{ steps.docker_meta.outputs.labels }}
           cache-from: type=gha
@@ -60,11 +61,28 @@ jobs:
           platforms: linux/amd64,linux/arm64
 
       - name: Run Trivy for all CVEs (non-blocking)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@v0.77.0
         with:
           image-ref: ${{ github.run_id }}
           exit-code: 0
           format: table
+
+      - name: Run Trivy for HIGH,CRITICAL CVEs and report (blocking)
+        uses: aquasecurity/trivy-action@v0.77.0
+        with:
+          image-ref: ${{ github.run_id }}
+          exit-code: 1
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'HIGH,CRITICAL'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+
+      - name: Upload Trivy scan results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-results.sarif'
 
         # If PR, put image tags in the PR comments
       - name: Find comment for image tags
