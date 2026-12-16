@@ -75,7 +75,7 @@ jobs:
           format: table
 
       - name: Run Trivy for all CVEs arm64 (non-blocking)
-        uses: aquasecurity/trivy-action@ed142fd
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           image-ref: scan:arm64:${{ github.run_id }}
           exit-code: 0
