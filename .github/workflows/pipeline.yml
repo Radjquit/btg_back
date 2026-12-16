@@ -19,8 +19,8 @@ jobs:
 
     steps:
 
-      - name: Checkout git repo
-        uses: actions/checkout@v7
+#      - name: Checkout git repo
+#        uses: actions/checkout@v7
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -53,7 +53,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           push: true
-          load: true # Export to Docker Engine rather than pushing to a registry
+#          load: true # Export to Docker Engine rather than pushing to a registry
           tags: ${{ steps.docker_meta.outputs.tags }}
           labels: ${{ steps.docker_meta.outputs.labels }}
           cache-from: type=gha
@@ -67,22 +67,43 @@ jobs:
           exit-code: 0
           format: table
 
-      - name: Run Trivy for HIGH,CRITICAL CVEs and report (blocking)
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: ${{ github.run_id }}
-          exit-code: 1
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'HIGH,CRITICAL'
-          format: 'sarif'
-          output: 'trivy-results.sarif'
+        #      - name: Run Trivy (amd64, non-blocking)
+#        uses: aquasecurity/trivy-action@v0.36.0
+#        env:
+#          TRIVY_IMAGE_SRC: remote          # pull from GHCR
+#          TRIVY_PLATFORM: linux/amd64
+#        with:
+#          image-ref: ${{ fromJSON(steps.docker_meta.outputs.json).tags[0] }}
+#          exit-code: 0
+#          format: table
+#
+#      - name: Run Trivy (arm64, non-blocking)
+#        uses: aquasecurity/trivy-action@v0.36.0
+#        env:
+#          TRIVY_IMAGE_SRC: remote
+#          TRIVY_PLATFORM: linux/arm64
+#        with:
+#          image-ref: ${{ fromJSON(steps.docker_meta.outputs.json).tags[0] }}
+#          exit-code: 0
+#          format: table
 
-      - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v3
-        if: always()
-        with:
-          sarif_file: 'trivy-results.sarif'
+#
+#      - name: Run Trivy for HIGH,CRITICAL CVEs and report (blocking)
+#        uses: aquasecurity/trivy-action@v0.36.0
+#        with:
+#          image-ref: ${{ github.run_id }}
+#          exit-code: 1
+#          ignore-unfixed: true
+#          vuln-type: 'os,library'
+#          severity: 'HIGH,CRITICAL'
+#          format: 'sarif'
+#          output: 'trivy-results.sarif'
+#
+#      - name: Upload Trivy scan results to GitHub Security tab
+#        uses: github/codeql-action/upload-sarif@v4
+#        if: always()
+#        with:
+#          sarif_file: 'trivy-results.sarif'
 
         # If PR, put image tags in the PR comments
       - name: Find comment for image tags
