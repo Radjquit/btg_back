@@ -37,4 +37,4 @@ jobs:
           tags: ${{ vars.PACKAGE_ADDRESS }}:latest,${{ vars.PACKAGE_ADDRESS }}:1
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          platforms: linux/amd64,linux/arm64
