@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+    tags:
+      - 'v*'
   pull_request:
 
 jobs:
@@ -43,8 +45,9 @@ jobs:
           flavor: |
             latest=false
           tags: |
-            type=raw,value=04
-            type=raw,value=latest,enable=${{ endsWith(github.ref, github.event.repository.default_branch) }}
+            type=sha
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=build-${{ github.run_number }},enable={{is_default_branch}}
             type=ref,event=pr
             type=ref,event=branch
             type=semver,pattern={{version}}
@@ -52,7 +55,7 @@ jobs:
       - name: Docker Build amd64 for scanning
         uses: docker/build-push-action@v7
         with:
-          load: true # Export to Docker Engine rather than pushing to a registry
+          load: true
           tags: scan-amd64:${{ github.run_id }}
           cache-from: type=gha,scope=amd64
           cache-to: type=gha,mode=max,scope=amd64
@@ -61,21 +64,21 @@ jobs:
       - name: Docker Build arm64 for scanning
         uses: docker/build-push-action@v7
         with:
-          load: true # Export to Docker Engine rather than pushing to a registry
+          load: true
           tags: scan-arm64:${{ github.run_id }}
           cache-from: type=gha,scope=arm64
           cache-to: type=gha,mode=max,scope=arm64
           platforms: linux/arm64
 
       - name: Run Trivy for all CVEs amd64 (non-blocking)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@4443afacf0ed5869ea54462418ba06d9aaecdc0d
         with:
           image-ref: scan-amd64:${{ github.run_id }}
           exit-code: 0
           format: table
 
       - name: Run Trivy for all CVEs arm64 (non-blocking)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@4443afacf0ed5869ea54462418ba06d9aaecdc0d
         with:
           image-ref: scan-arm64:${{ github.run_id }}
           exit-code: 0
@@ -93,27 +96,6 @@ jobs:
           cache-to: type=gha,mode=max
           platforms: linux/amd64,linux/arm64
 
-        #      - name: Run Trivy (amd64, non-blocking)
-#        uses: aquasecurity/trivy-action@v0.36.0
-#        env:
-#          TRIVY_IMAGE_SRC: remote          # pull from GHCR
-#          TRIVY_PLATFORM: linux/amd64
-#        with:
-#          image-ref: ${{ fromJSON(steps.docker_meta.outputs.json).tags[0] }}
-#          exit-code: 0
-#          format: table
-#
-#      - name: Run Trivy (arm64, non-blocking)
-#        uses: aquasecurity/trivy-action@v0.36.0
-#        env:
-#          TRIVY_IMAGE_SRC: remote
-#          TRIVY_PLATFORM: linux/arm64
-#        with:
-#          image-ref: ${{ fromJSON(steps.docker_meta.outputs.json).tags[0] }}
-#          exit-code: 0
-#          format: table
-
-#
 #      - name: Run Trivy for HIGH,CRITICAL CVEs and report (blocking)
 #        uses: aquasecurity/trivy-action@v0.36.0
 #        with:
