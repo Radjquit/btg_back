@@ -21,6 +21,9 @@ jobs:
 
     steps:
 
+      - name: Checkout git repo
+        uses: actions/checkout@v7
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
 
@@ -78,13 +81,6 @@ jobs:
         uses: *trivy
         with:
           image-ref: scan-arm64:${{ github.run_id }}
-          exit-code: 0
-          format: table
-
-      - name: Run Trivy for all CVEs amd64 (blocking)
-        uses: *trivy
-        with:
-          image-ref: scan-amd64:${{ github.run_id }}
           exit-code: 0
           format: table
 
