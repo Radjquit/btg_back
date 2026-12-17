@@ -3,10 +3,10 @@ FROM maven:3.10.0-eclipse-temurin-25-alpine AS build
 WORKDIR /project
 
 COPY pom.xml .
-RUN --mount=type=cache,target=/root/.m2 mvn -B dependency:go-offline
+RUN mvn -B dependency:go-offline
 
 COPY . .
-RUN --mount=type=cache,target=/root/.m2 mvn -B clean package -DskipTests
+RUN mvn -B clean package -DskipTests
 
 FROM eclipse-temurin:25-jre-alpine
 
