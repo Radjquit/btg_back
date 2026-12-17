@@ -10,7 +10,8 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B clean package -DskipTests
 
 FROM eclipse-temurin:25-jre-alpine
 
-RUN apk add --no-cache dumb-init \
+RUN apk upgrade --no-cache
+    && apk add --no-cache dumb-init \
     && addgroup --system javauser \
     && adduser -S -s /bin/false -G javauser javauser
 
