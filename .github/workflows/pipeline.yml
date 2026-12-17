@@ -10,12 +10,13 @@ on:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # 1. Build + scan each architecture in parallel. Nothing is pushed here.
+  # 1. Build + scan each architecture in parallel on a native runner
+  #    (amd64 on x64, arm64 on arm). Nothing is pushed here.
   #    Cache scopes (amd64 / arm64) are written here and read by the push job.
   # ---------------------------------------------------------------------------
   scan:
     name: Build & scan (${{ matrix.arch }})
-    runs-on: ubuntu-latest # could be a native arm runner for the arm64 leg
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       security-events: write
@@ -23,15 +24,15 @@ jobs:
     strategy:
       fail-fast: false # let both architectures report even if one fails
       matrix:
-        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-26.04-arm # native arm64, no QEMU emulation
 
     steps:
       - name: Checkout git repo
         uses: actions/checkout@v7
-
-      - name: Set up QEMU
-        if: matrix.arch == 'arm64'
-        uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
