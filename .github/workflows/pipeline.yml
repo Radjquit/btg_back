@@ -21,9 +21,6 @@ jobs:
 
     steps:
 
-#      - name: Checkout git repo
-#        uses: actions/checkout@v7
-
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
 
@@ -71,18 +68,60 @@ jobs:
           platforms: linux/arm64
 
       - name: Run Trivy for all CVEs amd64 (non-blocking)
-        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
+        uses: &trivy aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
         with:
           image-ref: scan-amd64:${{ github.run_id }}
           exit-code: 0
           format: table
 
       - name: Run Trivy for all CVEs arm64 (non-blocking)
-        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
+        uses: *trivy
         with:
           image-ref: scan-arm64:${{ github.run_id }}
           exit-code: 0
           format: table
+
+      - name: Run Trivy for all CVEs amd64 (blocking)
+        uses: *trivy
+        with:
+          image-ref: scan-amd64:${{ github.run_id }}
+          exit-code: 0
+          format: table
+
+      - name: Run Trivy blocking scan amd64 (fixable HIGH/CRITICAL)
+        uses: *trivy
+        with:
+          image-ref: scan-amd64:${{ github.run_id }}
+          exit-code: 1
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          format: sarif
+          output: trivy-amd64.sarif
+
+      - name: Upload Trivy amd64 results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v4
+        if: ${{ !cancelled() && hashFiles('trivy-amd64.sarif') != '' }}
+        with:
+          sarif_file: trivy-amd64.sarif
+          category: trivy-amd64
+
+      - name: Run Trivy blocking scan arm64 (fixable HIGH/CRITICAL)
+        uses: *trivy
+        if: ${{ !cancelled() }}
+        with:
+          image-ref: scan-arm64:${{ github.run_id }}
+          exit-code: 1
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          format: sarif
+          output: trivy-arm64.sarif
+
+      - name: Upload Trivy arm64 results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v4
+        if: ${{ !cancelled() && hashFiles('trivy-arm64.sarif') != '' }}
+        with:
+          sarif_file: trivy-arm64.sarif
+          category: trivy-arm64
 
       - name: Docker Push
         uses: docker/build-push-action@v7
@@ -93,25 +132,7 @@ jobs:
           cache-from: |
             type=gha,scope=amd64
             type=gha,scope=arm64
-          cache-to: type=gha,mode=max
           platforms: linux/amd64,linux/arm64
-
-#      - name: Run Trivy for HIGH,CRITICAL CVEs and report (blocking)
-#        uses: aquasecurity/trivy-action@v0.36.0
-#        with:
-#          image-ref: ${{ github.run_id }}
-#          exit-code: 1
-#          ignore-unfixed: true
-#          vuln-type: 'os,library'
-#          severity: 'HIGH,CRITICAL'
-#          format: 'sarif'
-#          output: 'trivy-results.sarif'
-#
-#      - name: Upload Trivy scan results to GitHub Security tab
-#        uses: github/codeql-action/upload-sarif@v4
-#        if: always()
-#        with:
-#          sarif_file: 'trivy-results.sarif'
 
         # If PR, put image tags in the PR comments
       - name: Find comment for image tags
