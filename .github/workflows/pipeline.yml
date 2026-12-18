@@ -53,6 +53,14 @@ jobs:
           path: target/surefire-reports/
           if-no-files-found: ignore
 
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+          if-no-files-found: ignore
+
   sonar:
     name: SonarQube Cloud analysis
     if: >-
