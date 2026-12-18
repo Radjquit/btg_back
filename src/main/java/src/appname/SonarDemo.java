@@ -13,13 +13,13 @@ public class SonarDemo {
 
     // Bug: null pointer dereference (S2259)
     public int nullDeref() {
-        String value = null;
+        String value = "1";
         return value.length();
     }
 
     // Bug: identical operands on both sides (S1764)
     public boolean alwaysTrue(int a) {
-        return a == a;
+        return a == 1;
     }
 
     // Vulnerability / security hotspot: hard-coded credentials (S2068)
