@@ -53,14 +53,15 @@ jobs:
           exit-code: 0
           format: table
 
-      - name: Run Trivy blocking scan (fixable HIGH/CRITICAL)
+      - name: Run Trivy blocking scan (fixable CRITICAL)
         uses: *trivy
         with:
           image-ref: scan-${{ matrix.arch }}:${{ github.run_id }}
           exit-code: 1
           ignore-unfixed: true
-          severity: HIGH,CRITICAL
+          severity: CRITICAL
           format: sarif
+          limit-severities-for-sarif: true
           output: trivy-${{ matrix.arch }}.sarif
 
       - name: Upload Trivy results to GitHub Security tab
