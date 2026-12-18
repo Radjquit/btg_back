@@ -30,7 +30,7 @@
 		<java.version>25</java.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<sonar.organization>radjquit</sonar.organization>
-		<sonar.projectKey>btg_back</sonar.projectKey>
+		<sonar.projectKey>Radjquit_btg_back</sonar.projectKey>
 	</properties>
 	<dependencies>
 		<dependency>
