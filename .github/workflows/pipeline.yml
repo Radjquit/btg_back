@@ -9,6 +9,90 @@ on:
   pull_request:
 
 jobs:
+
+  # ---------------------------------------------------------------------------
+  # 0. Unit tests. Runs once on the runner, no Docker involved.
+  #    The image build/scan jobs only start if this passes.
+  # ---------------------------------------------------------------------------
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout git repo
+        uses: actions/checkout@v7
+
+      - name: Read toolchain version from Dockerfile
+        id: toolchain
+        env:
+          DOCKERFILE: Dockerfile
+          VERSION_ARG: TOOLCHAIN_VERSION
+        run: |
+          version=$(sed -n "s/^ARG ${VERSION_ARG}=\([^[:space:]#]*\).*/\1/p" "$DOCKERFILE" | head -n1 | tr -d '"')
+          test -n "$version" || { echo "::error::ARG ${VERSION_ARG} not found in ${DOCKERFILE}"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # --- Java (this pipeline) ---
+      - name: Set up JDK ${{ steps.toolchain.outputs.version }}
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ steps.toolchain.outputs.version }}
+          cache: maven
+
+      - name: Run unit tests
+        run: mvn -B test
+
+      - name: Upload test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+
+  sonar:
+    name: SonarQube Cloud analysis
+    if: >-
+      ${{ github.ref_type != 'tag' &&
+          (github.event_name != 'pull_request' ||
+           github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Checkout git repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Sonar needs full history for new-code detection and blame
+
+      - name: Read toolchain version from Dockerfile
+        id: toolchain
+        env:
+          DOCKERFILE: Dockerfile
+          VERSION_ARG: TOOLCHAIN_VERSION
+        run: |
+          version=$(sed -n "s/^ARG ${VERSION_ARG}=\([^[:space:]#]*\).*/\1/p" "$DOCKERFILE" | head -n1 | tr -d '"')
+          test -n "$version" || { echo "::error::ARG ${VERSION_ARG} not found in ${DOCKERFILE}"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK ${{ steps.toolchain.outputs.version }}
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ steps.toolchain.outputs.version }}
+          cache: maven
+
+      - name: Build and analyze
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.qualitygate.wait=true
   # ---------------------------------------------------------------------------
   # 1. Build + scan each architecture in parallel on a native runner
   #    (amd64 on x64, arm64 on arm). Nothing is pushed here.
@@ -77,7 +161,7 @@ jobs:
   # ---------------------------------------------------------------------------
   push:
     name: Push image
-    needs: scan
+    needs: [test, scan, sonar]
     runs-on: ubuntu-latest
     permissions:
       contents: read
