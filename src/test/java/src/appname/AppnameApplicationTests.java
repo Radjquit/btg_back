@@ -12,9 +12,4 @@ class AppnameApplicationTests {
 	void contextLoads() {
 	}
 
-	@Test
-	void testFailing(){
-        fail();
-	}
-
 }
