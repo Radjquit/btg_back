@@ -17,7 +17,7 @@ public class SecurityConfig {
   /** Readiness with details. Requires authentication. */
   static final String PROTECTED_HEALTH_PATH = "/actuator/health/readiness-details";
 
-  /** Every other Actuator path: always denied (401 without a login, 403 with one). */
+  /** Every other Actuator path: always denied. */
   static final String ACTUATOR_PATHS = "/actuator/**";
 
   @Bean
