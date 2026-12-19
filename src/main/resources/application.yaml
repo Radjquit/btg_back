@@ -9,6 +9,9 @@ vps:
 management:
   endpoints:
     web:
+      # No /actuator page listing the endpoints
+      discovery:
+        enabled: false
       exposure:
         include: health
   endpoint:

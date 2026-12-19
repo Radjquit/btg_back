@@ -42,6 +42,13 @@ class HealthProbesTest {
   }
 
   @Test
+  void readinessDetails_wrongPassword_isRejected() throws Exception {
+    mockMvc
+        .perform(get("/actuator/health/readiness-details").with(httpBasic("test", "wrong")))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
   void readinessDetails_authenticated_returnsDetails() throws Exception {
     mockMvc
         .perform(get("/actuator/health/readiness-details").with(httpBasic("test", "test")))
