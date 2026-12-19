@@ -1,6 +1,7 @@
 package src.appname.controller;
 
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,14 +16,15 @@ public class FrontPublicApiController {
   public ResponseEntity<String> healthCheckLocal() {
     String returnedValue =
         "test healthChecked local "
-            + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+            + LocalTime.now(ZoneId.of("UTC")).format(DateTimeFormatter.ofPattern("HH:mm:ss"));
     return ResponseEntity.ok().body(returnedValue);
   }
 
   @GetMapping(value = "vps")
   public ResponseEntity<String> healthCheckVps() {
     String returnedValue =
-        "test healthChecked vps " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+        "test healthChecked vps "
+            + LocalTime.now(ZoneId.of("UTC")).format(DateTimeFormatter.ofPattern("HH:mm:ss"));
     return ResponseEntity.ok().body(returnedValue);
   }
 }

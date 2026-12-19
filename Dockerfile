@@ -1,4 +1,6 @@
-FROM --platform=$BUILDPLATFORM maven:3.10.0-eclipse-temurin-25-alpine AS build
+ARG TOOLCHAIN_VERSION=25
+
+FROM --platform=$BUILDPLATFORM maven:3.10.0-eclipse-temurin-${TOOLCHAIN_VERSION}-alpine AS build
 
 WORKDIR /project
 
@@ -8,7 +10,7 @@ RUN mvn -B dependency:go-offline
 COPY . .
 RUN mvn -B clean package -DskipTests
 
-FROM eclipse-temurin:25-jre-alpine
+FROM eclipse-temurin:${TOOLCHAIN_VERSION}-jre-alpine
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache dumb-init \
