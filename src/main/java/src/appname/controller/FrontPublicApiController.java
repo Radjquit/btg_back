@@ -23,7 +23,8 @@ public class FrontPublicApiController {
   @GetMapping(value = "vps")
   public ResponseEntity<String> healthCheckVps() {
     String returnedValue =
-        "test healthChecked vps " + LocalTime.now(ZoneId.of("UTC")).format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+        "test healthChecked vps "
+            + LocalTime.now(ZoneId.of("UTC")).format(DateTimeFormatter.ofPattern("HH:mm:ss"));
     return ResponseEntity.ok().body(returnedValue);
   }
 }
