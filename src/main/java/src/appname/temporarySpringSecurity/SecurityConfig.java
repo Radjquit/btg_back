@@ -9,9 +9,29 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
+  /** Health probes reachable without authentication. They only return the status. */
+  static final String[] PUBLIC_HEALTH_PATHS = {
+    "/actuator/health/liveness", "/actuator/health/readiness"
+  };
+
+  /** Readiness with details. Requires authentication. */
+  static final String PROTECTED_HEALTH_PATH = "/actuator/health/readiness-details";
+
+  /** Every other Actuator path: always denied. */
+  static final String ACTUATOR_PATHS = "/actuator/**";
+
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) {
-    http.authorizeHttpRequests(requests -> requests.anyRequest().authenticated());
+    http.authorizeHttpRequests(requests ->
+        requests
+            .requestMatchers(PUBLIC_HEALTH_PATHS)
+            .permitAll()
+            .requestMatchers(PROTECTED_HEALTH_PATH)
+            .authenticated()
+            .requestMatchers(ACTUATOR_PATHS)
+            .denyAll()
+            .anyRequest()
+            .authenticated());
     http.httpBasic(Customizer.withDefaults());
     return http.build();
   }

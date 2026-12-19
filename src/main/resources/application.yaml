@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: appname
+
+vps:
+  ip-address: 37.187.67.246
+
+# Actuator health probes
+management:
+  endpoints:
+    web:
+      # No /actuator page listing the endpoints
+      discovery:
+        enabled: false
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      group:
+        # Liveness: public, status only
+        liveness:
+          include: livenessState
+          show-details: never
+        # Readiness: public, status only
+        readiness:
+          include: readinessState,db
+          show-details: never
+        # Readiness with details: requires authentication (see SecurityConfig)
+        readiness-details:
+          include: readinessState,db
+          show-details: when-authorized
+          show-components: when-authorized
