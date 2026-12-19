@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -59,7 +61,42 @@ class HealthProbesTest {
   }
 
   @Test
-  void healthRoot_unauthenticated_isRejected() throws Exception {
-    mockMvc.perform(get("/actuator/health")).andExpect(status().isUnauthorized());
+  void healthRoot_unauthenticated_isOk() throws Exception {
+    mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
+  }
+
+  // Authenticated on purpose: without login, security answers 401 whether the endpoint exists or
+  // not
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "auditevents",
+        "beans",
+        "caches",
+        "conditions",
+        "configprops",
+        "env",
+        "flyway",
+        "heapdump",
+        "httpexchanges",
+        "info",
+        "liquibase",
+        "logfile",
+        "loggers",
+        "mappings",
+        "metrics",
+        "prometheus",
+        "quartz",
+        "sbom",
+        "scheduledtasks",
+        "sessions",
+        "shutdown",
+        "startup",
+        "threaddump"
+      })
+  void otherActuatorEndpoint_authenticated_isNotFound(String endpoint) throws Exception {
+    mockMvc
+        .perform(get("/actuator/{endpoint}", endpoint).with(httpBasic("test", "test")))
+        .andExpect(status().isNotFound());
   }
 }

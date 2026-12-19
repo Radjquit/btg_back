@@ -9,16 +9,15 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
+  public static final String ACTUATOR_HEALTH = "/actuator/health";
+
   /** Health probes reachable without authentication. They only return the status. */
   static final String[] PUBLIC_HEALTH_PATHS = {
-    "/actuator/health/liveness", "/actuator/health/readiness"
+    ACTUATOR_HEALTH + "/liveness", ACTUATOR_HEALTH + "/readiness", ACTUATOR_HEALTH
   };
 
   /** Readiness with details. Requires authentication. */
-  static final String PROTECTED_HEALTH_PATH = "/actuator/health/readiness-details";
-
-  /** Every other Actuator path: always denied. */
-  static final String ACTUATOR_PATHS = "/actuator/**";
+  static final String PROTECTED_HEALTH_PATH = ACTUATOR_HEALTH + "/readiness-details";
 
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -28,8 +27,6 @@ public class SecurityConfig {
             .permitAll()
             .requestMatchers(PROTECTED_HEALTH_PATH)
             .authenticated()
-            .requestMatchers(ACTUATOR_PATHS)
-            .denyAll()
             .anyRequest()
             .authenticated());
     http.httpBasic(Customizer.withDefaults());
