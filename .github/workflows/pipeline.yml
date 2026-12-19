@@ -8,6 +8,12 @@ on:
       - 'v*'
   pull_request:
 
+# A new push to a pull request cancels the run still in progress for that PR.
+# Runs on main and on tags each get their own group, so they are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
 
   # ---------------------------------------------------------------------------
@@ -60,6 +66,36 @@ jobs:
           name: jacoco-report
           path: target/site/jacoco/
           if-no-files-found: ignore
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout git repo
+        uses: *checkout
+
+      - name: Read toolchain version from Dockerfile
+        id: toolchain
+        env:
+          DOCKERFILE: Dockerfile
+          VERSION_ARG: TOOLCHAIN_VERSION
+        run: |
+          version=$(sed -n "s/^ARG ${VERSION_ARG}=\([^[:space:]#]*\).*/\1/p" "$DOCKERFILE" | head -n1 | tr -d '"')
+          test -n "$version" || { echo "::error::ARG ${VERSION_ARG} not found in ${DOCKERFILE}"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK ${{ steps.toolchain.outputs.version }}
+        uses: *setupJava
+        with:
+          distribution: temurin
+          java-version: ${{ steps.toolchain.outputs.version }}
+          cache: maven
+
+      - name: Check formatting
+        run: mvn -B spotless:check
 
   sonar:
     name: SonarQube Cloud analysis
@@ -169,7 +205,15 @@ jobs:
   # ---------------------------------------------------------------------------
   push:
     name: Push image
-    needs: [test, scan, sonar]
+    needs: [ test, lint, scan, sonar ]
+    # Sonar is skipped on tags by design. Without this condition, that skip would also skip the push.
+    if: >-
+      ${{ !cancelled() &&
+          needs.test.result == 'success' &&
+          needs.lint.result == 'success' &&
+          needs.scan.result == 'success' &&
+          (needs.sonar.result == 'success' ||
+           (github.ref_type == 'tag' && needs.sonar.result == 'skipped')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -255,3 +299,34 @@ jobs:
             ${{ needs.push.outputs.labels }}
             ```
           edit-mode: replace
+
+  # ---------------------------------------------------------------------------
+  # 4. Merge gate. This is the check to require on main. It always runs and fails
+  #    unless every check job succeeded, because GitHub treats a skipped
+  #    required check as passed.
+  # ---------------------------------------------------------------------------
+  ci-result:
+    name: CI result
+    if: always()
+    needs: [ test, lint, sonar, scan, push ]
+    runs-on: ubuntu-latest
+    permissions: { }
+
+    steps:
+      - name: Check that every job succeeded
+        env:
+          TEST: ${{ needs.test.result }}
+          LINT: ${{ needs.lint.result }}
+          SONAR: ${{ needs.sonar.result }}
+          SCAN: ${{ needs.scan.result }}
+          PUSH: ${{ needs.push.result }}
+          IS_TAG: ${{ github.ref_type == 'tag' }}
+        run: |
+          # Sonar does not run on tags.
+          if [ "$IS_TAG" = "true" ] && [ "$SONAR" = "skipped" ]; then SONAR=success; fi
+          failed=0
+          for job in TEST LINT SONAR SCAN PUSH; do
+            echo "$job: ${!job}"
+            [ "${!job}" = "success" ] || failed=1
+          done
+          exit $failed
