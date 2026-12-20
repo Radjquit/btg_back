@@ -53,7 +53,7 @@ jobs:
 
       - name: Upload test reports
         if: ${{ !cancelled() }}
-        uses: &uploadAction actions/upload-artifact@v7
+        uses: &uploadAction actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: surefire-reports
           path: target/surefire-reports/
@@ -246,6 +246,7 @@ jobs:
             latest=false
           tags: |
             type=sha
+            type=sha,format=long,prefix=,enable={{is_default_branch}}
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=build-${{ github.run_number }},enable={{is_default_branch}}
             type=ref,event=pr
