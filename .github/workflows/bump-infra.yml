@@ -34,5 +34,6 @@ jobs:
       sha: ${{ github.event.workflow_run.head_sha }}
       branch: bump/btg_back
     secrets:
-      # Fine-grained token limited to btg_infra: contents and pull requests write.
-      token: ${{ secrets.INFRA_REPO_TOKEN }}
+      # GitHub App installed on btg_infra only (contents and pull requests read & write).
+      app-client-id: ${{ secrets.BUMP_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.BUMP_APP_PRIVATE_KEY }}
