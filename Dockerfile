@@ -1,5 +1,5 @@
 # The pipeline tests with the Java version of the eclipse-temurin image below.
-FROM --platform=$BUILDPLATFORM maven:3.10.0-eclipse-temurin-25-alpine AS build
+FROM --platform=$BUILDPLATFORM maven:3.10.2-eclipse-temurin-27-alpine AS build
 
 WORKDIR /project
 
