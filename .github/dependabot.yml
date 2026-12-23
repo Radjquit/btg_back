@@ -14,9 +14,3 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # A new major version of Java or Maven is our decision.
-    ignore:
-      - dependency-name: eclipse-temurin
-        update-types: ['version-update:semver-major']
-      - dependency-name: maven
-        update-types: ['version-update:semver-major']
