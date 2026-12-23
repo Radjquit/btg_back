@@ -1,6 +1,5 @@
-ARG TOOLCHAIN_VERSION=25
-
-FROM --platform=$BUILDPLATFORM maven:3.10.0-eclipse-temurin-${TOOLCHAIN_VERSION}-alpine AS build
+# The pipeline tests with the Java version of the eclipse-temurin image below.
+FROM --platform=$BUILDPLATFORM maven:3.10.0-eclipse-temurin-25-alpine AS build
 
 WORKDIR /project
 
@@ -10,7 +9,8 @@ RUN mvn -B dependency:go-offline
 COPY . .
 RUN mvn -B clean package -DskipTests
 
-FROM eclipse-temurin:${TOOLCHAIN_VERSION}-jre-alpine
+# The pipeline always rebuilds the stage named "final", to get the latest security updates.
+FROM eclipse-temurin:25.0.5.1_2-jre-alpine AS final
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache dumb-init \
