@@ -9,7 +9,8 @@ RUN mvn -B dependency:go-offline
 COPY . .
 RUN mvn -B clean package -DskipTests
 
-FROM eclipse-temurin:25.0.5.1_2-jre-alpine
+# The pipeline always rebuilds the stage named "final", to get the latest security updates.
+FROM eclipse-temurin:25.0.5.1_2-jre-alpine AS final
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache dumb-init \
