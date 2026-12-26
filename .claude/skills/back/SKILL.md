@@ -5,7 +5,7 @@ description: Conventions for the BTG back (Spring Boot, Java) - structure, secur
 
 # Work on the back
 
-The application is still small. Don't add layers, base classes or a dependency before the ticket needs them.
+Don't add layers, base classes or a dependency before the ticket needs them.
 
 ## Structure
 
@@ -19,12 +19,12 @@ The application is still small. Don't add layers, base classes or a dependency b
 ## Security
 
 - Every route requires a login, unless `SecurityConfig` says otherwise. When a route must be public, add its exact path, not a wide pattern, and say it in the specification.
-- Write a test for the access without a login, and with a wrong one.
+- For a protected route, test the access without a login and with a wrong one.
 - Never write a password, a token or a key in the code, the configuration or the logs. Use an environment variable.
 
 ## Health checks
 
-- `/actuator/health`, `/liveness` and `/readiness` are public and only return the status. `/readiness-details` requires a login.
+- `/actuator/health`, `/actuator/health/liveness` and `/actuator/health/readiness` are public and only return the status. `/actuator/health/readiness-details` requires a login.
 - Docker Compose uses the readiness check to know if the back is healthy. If it fails, the deployment fails: ask before changing it.
 
 ## Tests

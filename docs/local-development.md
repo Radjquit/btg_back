@@ -1,10 +1,10 @@
 # Local development
 
-This page explains how to run, test and format the back on your computer. The commands are for Windows. Elsewhere, replace `.\mvnw.cmd` with `./mvnw`.
+This page explains how to run, test and format the back on your computer. The commands are for PowerShell. In Git Bash, or on Linux and macOS, replace `.\mvnw.cmd` with `./mvnw`.
 
 ## Requirements
 
-A JDK, in the version written in the `FROM` lines of the `Dockerfile`. The pipeline uses the same one. Maven isn't needed: `mvnw.cmd` downloads it.
+JDK 25 or later (`java.version` in `pom.xml`). The pipeline uses the version written in the `FROM` lines of the `Dockerfile`. Maven isn't needed: `mvnw.cmd` downloads it.
 
 ## Run the application
 

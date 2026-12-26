@@ -6,7 +6,7 @@ The shared rules and the workflow are in `btg_shared/CLAUDE.md`, next to this re
 
 ## Commands
 
-On Windows. Elsewhere, replace `.\mvnw.cmd` with `./mvnw`.
+These are for PowerShell. In Git Bash, or on Linux and macOS, replace `.\mvnw.cmd` with `./mvnw`.
 
 | Command | Use |
 |---|---|
