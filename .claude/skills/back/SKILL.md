@@ -26,11 +26,9 @@ The application is still small. Don't add layers, base classes or a dependency b
 
 - `/actuator/health`, `/liveness` and `/readiness` are public and only return the status. `/readiness-details` requires a login.
 - Docker Compose uses the readiness check to know if the back is healthy. If it fails, the deployment fails: ask before changing it.
-- No other Actuator endpoint is exposed. `HealthProbesTest` checks it.
 
 ## Tests
 
-- JUnit, with `MockMvc` for the routes. Look at `HealthProbesTest` first.
 - Name a test `subject_condition_result`, for example `readinessDetails_wrongPassword_isRejected`.
 - Test through the route when you can, including the errors.
 - Use `@SpringBootTest` only when the test needs the whole application. Use a smaller slice, such as `@WebMvcTest`, otherwise.
