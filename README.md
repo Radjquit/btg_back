@@ -1,6 +1,6 @@
 # btg_back
 
-The BeeTeaGether API, built with Spring Boot.
+The BTG API, built with Spring Boot.
 
 ## Documentation
 

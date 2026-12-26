@@ -1,6 +1,6 @@
 # btg_back
 
-The BeeTeaGether API: Spring Boot 4, Java, Maven, with an H2 database.
+The BTG API: Spring Boot 4, Java, Maven, with an H2 database.
 
 The shared rules and the workflow are in `btg_shared/CLAUDE.md`, next to this repository. Read the `back` skill (`.claude/skills/back/SKILL.md`) before changing the application.
 

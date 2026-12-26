@@ -1,6 +1,6 @@
 ---
 name: back
-description: Conventions for the BeeTeaGether back (Spring Boot, Java) - structure, security, health checks, configuration and tests. Use when creating or changing Java code or configuration in btg_back.
+description: Conventions for the BTG back (Spring Boot, Java) - structure, security, health checks, configuration and tests. Use when creating or changing Java code or configuration in btg_back.
 ---
 
 # Work on the back
