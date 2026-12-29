@@ -65,6 +65,18 @@ class HealthProbesTest {
     mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
   }
 
+  @Test
+  void actuatorIndex_unauthenticated_isRejected() throws Exception {
+    mockMvc.perform(get("/actuator")).andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void actuatorIndex_authenticated_isNotFound() throws Exception {
+    mockMvc
+        .perform(get("/actuator").with(httpBasic("test", "test")))
+        .andExpect(status().isNotFound());
+  }
+
   // Authenticated on purpose: without login, security answers 401 whether the endpoint exists or
   // not
   @ParameterizedTest
