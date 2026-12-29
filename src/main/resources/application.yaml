@@ -2,11 +2,21 @@ spring:
   application:
     name: appname
 
-vps:
-  ip-address: 37.187.67.246
+# Nginx removes /api and sends it in X-Forwarded-Prefix, so that the generated URLs keep it
+server:
+  request:
+    header:
+      forwarded:
+        strategy: framework
+        use-prefix: true
 
 # Actuator health probes
 management:
+  endpoints:
+    web:
+      # No /actuator page listing the endpoints
+      discovery:
+        enabled: false
   endpoint:
     health:
       probes:

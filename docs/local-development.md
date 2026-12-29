@@ -20,6 +20,12 @@ The data is in an H2 database in memory: it is lost when the application stops.
 
 To use the front with this backend, see [the local development page of `btg_front`](https://github.com/Radjquit/btg_front/blob/main/docs/local-development.md).
 
+## Swagger
+
+With the application running, open `http://localhost:8080/swagger-ui/index.html` to see and try the routes of the API. Use the login described above.
+
+For the production address and login, see [the installation page of `btg_infra`](https://github.com/Radjquit/btg_infra/blob/main/docs/INSTALL.md#open-swagger-in-production).
+
 ## Test
 
 ```powershell
