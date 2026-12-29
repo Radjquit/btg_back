@@ -24,7 +24,9 @@ To use the front with this backend, see [the local development page of `btg_fron
 
 With the application running, open `http://localhost:8080/swagger-ui/index.html` to see and try the routes of the API. Use the login described above.
 
-For the production address and login, see [the installation page of `btg_infra`](https://github.com/Radjquit/btg_infra/blob/main/docs/INSTALL.md#open-swagger-in-production).
+In production, Nginx removes `/api` before it calls the back. The back adds it again to the addresses in its answers, so that the next call of the browser goes through Nginx to the back, and not to the front. The `server.request.header.forwarded` settings in `application.yaml` do this, with the headers that Nginx sends: see [Forwarded headers](https://github.com/Radjquit/btg_infra/blob/main/docs/FORWARDED-HEADERS.md) in `btg_infra`.
+
+For the production address, see [the installation page of `btg_infra`](https://github.com/Radjquit/btg_infra/blob/main/docs/INSTALL.md#open-swagger-in-production).
 
 ## Test
 
