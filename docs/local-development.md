@@ -44,6 +44,18 @@ $env:LOGGING_FILE_NAME = "$env:TEMP\btg-logs\back.log"
 
 The file must contain `Started AppnameApplication`. Stop the application with Ctrl+C, then run `Remove-Item Env:LOGGING_FILE_NAME` to go back to the console only.
 
+The `LOGGING_LEVEL_ROOT` variable chooses the least serious messages to write, in the console and in the file: `debug`, `info` (the default), `warn` or `error`. To try it:
+
+```powershell
+$env:LOGGING_LEVEL_ROOT = "debug"
+.\mvnw.cmd spring-boot:run
+```
+
+The console must contain `DEBUG` lines. Then run `Remove-Item Env:LOGGING_LEVEL_ROOT`.
+
+- With an unknown level, the application doesn't start.
+- With `error`, the password that Spring generates isn't written, so nobody can log in.
+
 To read the logs of the VPS, see [the installation page of `btg_infra`](https://github.com/Radjquit/btg_infra/blob/main/docs/INSTALL.md#15-back-and-front-logs).
 
 ## Test
