@@ -12,10 +12,11 @@ RUN mvn -B clean package -DskipTests
 # The pipeline always rebuilds the stage named "final", to get the latest security updates.
 FROM eclipse-temurin:27.0.1.1_4-jre-alpine AS final
 
+# User 10001 owns the log folder on the VPS: don't change this id.
 RUN apk upgrade --no-cache \
     && apk add --no-cache dumb-init \
-    && addgroup --system javauser \
-    && adduser -S -s /bin/false -G javauser javauser
+    && addgroup --system --gid 10001 javauser \
+    && adduser -S -u 10001 -s /bin/false -G javauser javauser
 
 WORKDIR /app
 
