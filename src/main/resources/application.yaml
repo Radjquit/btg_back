@@ -10,6 +10,14 @@ server:
         strategy: framework
         use-prefix: true
 
+# Log files: a new one each day, 10 days kept. They are only written when LOGGING_FILE_NAME is set
+logging:
+  logback:
+    rollingpolicy:
+      max-history: 10
+      # Without this, the old files are only deleted when a new day starts while the application runs
+      clean-history-on-start: true
+
 # Actuator health probes
 management:
   endpoints:

@@ -1,6 +1,6 @@
 # Local development
 
-This page explains how to run, test and format the back on your computer. The commands are for PowerShell. In Git Bash, or on Linux and macOS, replace `.\mvnw.cmd` with `./mvnw`.
+This page explains how to run, test and format the back on your computer, and where its logs go. The commands are for PowerShell. In Git Bash, or on Linux and macOS, replace `.\mvnw.cmd` with `./mvnw`.
 
 ## Requirements
 
@@ -27,6 +27,24 @@ With the application running, open `http://localhost:8080/swagger-ui/index.html`
 In production, Nginx removes `/api` before it calls the back. The back adds it again to the addresses in its answers, so that the next call of the browser goes through Nginx to the back, and not to the front. The `server.request.header.forwarded` settings in `application.yaml` do this, with the headers that Nginx sends: see [Forwarded headers](https://github.com/Radjquit/btg_infra/blob/main/docs/FORWARDED-HEADERS.md) in `btg_infra`.
 
 For the production address, see [the installation page of `btg_infra`](https://github.com/Radjquit/btg_infra/blob/main/docs/INSTALL.md#open-swagger-in-production).
+
+## Logs
+
+The logs go to the console. When the `LOGGING_FILE_NAME` variable is set, as in production, they are also saved in that file, with a new file each day. This variable is defined in docker compose file.
+The files of the last 10 days are kept, compressed. The settings are under `logging` in `application.yaml`.
+
+In the code, write logs with an SLF4J logger, not with `System.out`: only the logger writes to the file.
+
+To try it:
+
+```powershell
+$env:LOGGING_FILE_NAME = "$env:TEMP\btg-logs\back.log"
+.\mvnw.cmd spring-boot:run
+```
+
+The file must contain `Started AppnameApplication`. Stop the application with Ctrl+C, then run `Remove-Item Env:LOGGING_FILE_NAME` to go back to the console only.
+
+To read the logs of the VPS, see [the installation page of `btg_infra`](https://github.com/Radjquit/btg_infra/blob/main/docs/INSTALL.md#15-back-and-front-logs).
 
 ## Test
 
