@@ -54,7 +54,6 @@ $env:LOGGING_LEVEL_ROOT = "debug"
 The console must contain `DEBUG` lines. Then run `Remove-Item Env:LOGGING_LEVEL_ROOT`.
 
 - With an unknown level, the application doesn't start.
-- With `error`, the password that Spring generates isn't written, so nobody can log in.
 
 To read the logs of the VPS, see [the installation page of `btg_infra`](https://github.com/Radjquit/btg_infra/blob/main/docs/INSTALL.md#15-back-and-front-logs).
 
