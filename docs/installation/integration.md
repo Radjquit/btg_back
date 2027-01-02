@@ -27,7 +27,7 @@ To change the level in production, see [Logs](https://github.com/Radjquit/btg_in
 
 Nginx receives `https://radjquit.com/api/...`, removes `/api` and calls the back: `/api/actuator/health` in the browser is `/actuator/health` here. So never put `/api` in a route.
 
-Nginx sends the public address of the site in the `X-Forwarded-*` headers. The back trusts them and uses them in the addresses it writes, such as those of [Swagger](../application/swagger.md#behind-nginx). It can't check who sent them, so it must only be reachable through Nginx. See [Forwarded headers](https://github.com/Radjquit/btg_infra/blob/main/docs/application/forwarded-headers.md) in `btg_infra`.
+Nginx sends the public address of the site in the `X-Forwarded-*` headers. The back trusts them and uses them in the addresses it writes, such as those of [Swagger](../application/swagger.md#behind-nginx). It can't check who sent them, so it must only be reachable through Nginx. See [Forwarded headers](https://github.com/Radjquit/btg_infra/blob/main/docs/application/nginx-setup.md#forwarded-headers) in `btg_infra`.
 
 ## Health check
 
