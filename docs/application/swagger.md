@@ -21,4 +21,4 @@ The description alone, in JSON, is on `/v3/api-docs`.
 
 In production, Nginx removes `/api` before it calls the back. The back adds it again to the addresses in its answers, so that the next call of the browser goes through Nginx to the back, and not to the front.
 
-The `server.request.header.forwarded` settings in `application.yaml` do this, with the headers that Nginx sends: see [Forwarded headers](https://github.com/Radjquit/btg_infra/blob/main/docs/application/forwarded-headers.md) in `btg_infra`.
+The `server.request.header.forwarded` settings in `application.yaml` do this, with the headers that Nginx sends: see [Forwarded headers](https://github.com/Radjquit/btg_infra/blob/main/docs/application/nginx-setup.md#forwarded-headers) in `btg_infra`.
