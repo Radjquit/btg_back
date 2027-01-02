@@ -33,7 +33,7 @@
         <sonar.projectKey>Radjquit_btg_back</sonar.projectKey>
         <google-java-format.version>2.0.0</google-java-format.version>
         <spotless.version>3.12.0</spotless.version>
-        <openapi-swagger.version>3.2.1</openapi-swagger.version>
+        <openapi-swagger.version>3.3.1</openapi-swagger.version>
     </properties>
     <dependencies>
         <dependency>
